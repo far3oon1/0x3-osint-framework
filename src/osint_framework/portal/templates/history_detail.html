@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Scan #{{ scan.id }} · 0x3 OSINT Portal{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <a href="/history" class="back-link">← History</a>
+    <h1>Scan #{{ scan.id }}</h1>
+    <div class="meta-row">
+        <span class="chip">{{ scan.module }}</span>
+        <span class="chip">{{ scan.target }}</span>
+        <span class="status-badge status-{{ scan.status }}">{{ scan.status|upper }}</span>
+        <span class="muted">{{ scan.timestamp }}</span>
+        <span class="muted">{{ "%.2f"|format(scan.execution_time) }}s</span>
+        <span class="muted">by {{ scan.username }}</span>
+    </div>
+</section>
+
+<pre class="json-output"><code>{{ pretty }}</code></pre>
+{% endblock %}

@@ -1,0 +1,152 @@
+# 0x3 OSINT Framework - Default Configuration
+# Override via ~/.0x3/config.yaml or environment variables
+
+framework:
+  name: "0x3 OSINT Framework"
+  version: "1.0.0"
+  max_workers: 10
+  timeout: 30
+  retries: 3
+
+output:
+  default_format: "rich"
+  supported_formats: ["json", "csv", "table", "html", "pdf", "rich"]
+  color_scheme: "auto"
+  timestamp_format: "%Y-%m-%d %H:%M:%S UTC"
+
+http:
+  user_agent_rotation: true
+  user_agents:
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    - "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+  request_timeout: 30
+  max_redirects: 5
+  verify_ssl: true
+  http2: true
+
+rate_limiting:
+  enabled: true
+  default_rate: 1.0  # requests per second
+  burst_size: 5
+  per_domain:
+    "api.shodan.io": 0.5
+    "www.virustotal.com": 4.0
+    "api.hunter.io": 2.0
+    "api.greynoise.io": 1.0
+
+cache:
+  enabled: true
+  backend: "sqlite"  # sqlite, redis, memory
+  ttl: 3600  # seconds
+  max_size: 10000
+
+tor:
+  enabled: false
+  proxy_host: "127.0.0.1"
+  proxy_port: 9050
+  control_port: 9051
+  control_password: null
+  auto_rotate: false
+  rotate_interval: 300
+
+modules:
+  domain:
+    wordlist_path: "config/wordlists/subdomains.txt"
+    dns_servers:
+      - "8.8.8.8"
+      - "1.1.1.1"
+      - "9.9.9.9"
+
+  email:
+    disposable_providers_url: "https://raw.githubusercontent.com/disposable/disposable-email-domains/master/domains.txt"
+    smtp_timeout: 10
+    smtp_ports: [25, 587, 465]
+
+  username:
+    platforms:
+      github: "https://github.com/{username}"
+      twitter: "https://twitter.com/{username}"
+      instagram: "https://instagram.com/{username}"
+      reddit: "https://reddit.com/user/{username}"
+      linkedin: "https://linkedin.com/in/{username}"
+      tiktok: "https://tiktok.com/@{username}"
+      pinterest: "https://pinterest.com/{username}"
+      medium: "https://medium.com/@{username}"
+      keybase: "https://keybase.io/{username}"
+      hackernews: "https://news.ycombinator.com/user?id={username}"
+      steam: "https://steamcommunity.com/id/{username}"
+      spotify: "https://open.spotify.com/user/{username}"
+      twitch: "https://twitch.tv/{username}"
+      youtube: "https://youtube.com/@{username}"
+      gitlab: "https://gitlab.com/{username}"
+      bitbucket: "https://bitbucket.org/{username}"
+      deviantart: "https://{username}.deviantart.com"
+      soundcloud: "https://soundcloud.com/{username}"
+      gravatar: "https://en.gravatar.com/{username}"
+      pastebin: "https://pastebin.com/u/{username}"
+
+  social:
+    max_posts: 100
+
+  credentials:
+    paste_sites:
+      - "pastebin.com"
+      - "paste.ee"
+      - "ghostbin.co"
+      - "dpaste.com"
+
+  darkweb:
+    ahmia_url: "https://ahmia.fi"
+    max_crawl_depth: 2
+    max_pages: 50
+
+  telegram:
+    api_id: null
+    api_hash: null
+    phone: null
+
+  integrations:
+    shodan:
+      api_key: null
+      timeout: 30
+    virustotal:
+      api_key: null
+      timeout: 30
+    dehashed:
+      api_key: null
+      timeout: 30
+    hunter:
+      api_key: null
+      timeout: 30
+    censys:
+      api_id: null
+      api_secret: null
+      timeout: 30
+    greynoise:
+      api_key: null
+      timeout: 30
+
+logging:
+  level: "INFO"
+  format: "structured"
+  file: null
+  max_size: "10MB"
+  backup_count: 5
+
+api:
+  host: "0.0.0.0"
+  port: 8443
+  workers: 4
+  ssl_enabled: true
+  auth_enabled: true
+  rate_limit: 60
+  cors:
+    enabled: true
+    origins: ["*"]
+
+reporting:
+  templates_dir: "templates"
+  default_template: "default"
+  include_metadata: true
+  include_timestamps: true

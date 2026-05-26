@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}History · 0x3 OSINT Portal{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Scan history</h1>
+    <p class="subtitle">Recent investigations across the portal ({{ scans|length }} shown, most recent first).</p>
+    <form action="/history/clear" method="post" class="inline" onsubmit="return confirm('Delete all history?')">
+        <button class="btn-ghost danger" type="submit">Clear history</button>
+    </form>
+</section>
+
+{% if not scans %}
+<div class="empty-state">
+    <p>No scans yet — kick one off from the <a href="/dashboard">dashboard</a>.</p>
+</div>
+{% else %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>When</th>
+            <th>User</th>
+            <th>Module</th>
+            <th>Target</th>
+            <th>Status</th>
+            <th>Took</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for scan in scans %}
+        <tr>
+            <td><code>{{ scan.id }}</code></td>
+            <td class="muted">{{ scan.timestamp }}</td>
+            <td>{{ scan.username }}</td>
+            <td><code>{{ scan.module }}</code></td>
+            <td class="target-cell">{{ scan.target }}</td>
+            <td><span class="status-badge status-{{ scan.status }}">{{ scan.status }}</span></td>
+            <td class="muted">{{ "%.2f"|format(scan.execution_time) }}s</td>
+            <td><a href="/history/{{ scan.id }}" class="btn-ghost small">View</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

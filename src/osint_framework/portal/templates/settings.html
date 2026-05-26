@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Settings · 0x3 OSINT Portal{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Settings</h1>
+    <p class="subtitle">Runtime configuration (read-only). Change values via <code>config/default.yaml</code> or environment variables.</p>
+</section>
+
+<div class="settings-grid">
+    <div class="settings-card">
+        <h2>Framework</h2>
+        <dl>
+            <dt>Name</dt>          <dd>{{ config.name }}</dd>
+            <dt>Version</dt>       <dd>{{ config.version }}</dd>
+            <dt>Max workers</dt>   <dd>{{ config.max_workers }}</dd>
+            <dt>Timeout</dt>       <dd>{{ config.timeout }}s</dd>
+            <dt>Debug</dt>         <dd>{{ "on" if config.debug else "off" }}</dd>
+        </dl>
+    </div>
+    <div class="settings-card">
+        <h2>Privacy / Network</h2>
+        <dl>
+            <dt>Tor</dt>           <dd>{{ "enabled" if config.tor_enabled else "disabled" }} · {{ config.tor_proxy }}</dd>
+            <dt>Cache</dt>         <dd>{{ "enabled" if config.cache_enabled else "disabled" }} (ttl {{ config.cache_ttl }}s)</dd>
+            <dt>Rate limiting</dt> <dd>{{ "on" if config.rate_limiting_enabled else "off" }}</dd>
+        </dl>
+    </div>
+    <div class="settings-card wide">
+        <h2>External integrations</h2>
+        <table class="data-table compact">
+            <thead><tr><th>Provider</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for item in integrations %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>
+                        {% if item.configured %}
+                        <span class="status-badge status-success">configured</span>
+                        {% else %}
+                        <span class="status-badge status-error">no API key</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="hint">Set API keys via <code>OSINT_SHODAN_API_KEY</code>, <code>OSINT_VIRUSTOTAL_API_KEY</code>, etc. (see <code>.env.example</code>).</p>
+    </div>
+</div>
+{% endblock %}

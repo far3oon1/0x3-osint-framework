@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · 0x3 OSINT Portal{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Investigation modules</h1>
+    <p class="subtitle">Pick a module to run an OSINT scan.</p>
+    <input type="search" id="module-filter" class="filter" placeholder="Filter modules…" oninput="filterModules(this.value)">
+</section>
+
+{% for category, modules in groups.items() %}
+<section class="module-group" data-category="{{ category }}">
+    <h2 class="category-heading">
+        <span class="cat-dot" data-cat="{{ category }}"></span>
+        {{ category }}
+        <span class="count">{{ modules|length }}</span>
+    </h2>
+    <div class="module-grid">
+        {% for mod in modules %}
+        <a class="module-card" data-name="{{ mod.name }}" data-label="{{ mod.label|lower }}" href="/scan/{{ mod.name }}">
+            <div class="card-head">
+                <span class="card-icon icon-{{ mod.icon }}"></span>
+                <span class="card-name">{{ mod.label }}</span>
+            </div>
+            <p class="card-desc">{{ mod.description }}</p>
+            <div class="card-foot">
+                <code>{{ mod.name }}</code>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterModules(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll(".module-card").forEach(card => {
+        const hay = (card.dataset.label + " " + card.dataset.name).toLowerCase();
+        card.style.display = !q || hay.includes(q) ? "" : "none";
+    });
+    document.querySelectorAll(".module-group").forEach(group => {
+        const visible = [...group.querySelectorAll(".module-card")].some(c => c.style.display !== "none");
+        group.style.display = visible ? "" : "none";
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+<div class="result-block status-{{ result.status }}">
+    <div class="result-head">
+        <div>
+            <span class="status-badge status-{{ result.status }}">{{ result.status|upper }}</span>
+            <strong>{{ result.module }}</strong>
+            <span class="muted">·</span>
+            <span class="target">{{ result.target }}</span>
+        </div>
+        <div class="result-meta">
+            <span class="muted">{{ "%.2f"|format(result.execution_time) }}s</span>
+            <span class="muted">{{ result.timestamp }}</span>
+            {% if result._history_id %}
+            <a class="muted" href="/history/{{ result._history_id }}">#{{ result._history_id }}</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if result.errors %}
+    <details class="errors-block" open>
+        <summary>{{ result.errors|length }} error(s)</summary>
+        <ul>
+            {% for err in result.errors %}
+            <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+
+    <pre class="json-output"><code>{{ pretty }}</code></pre>
+</div>

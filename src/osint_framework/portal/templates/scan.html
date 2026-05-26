@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ meta.label }} · 0x3 OSINT Portal{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <a href="/dashboard" class="back-link">← All modules</a>
+    <h1>{{ meta.label }}</h1>
+    <p class="subtitle">{{ meta.description }}</p>
+    <div class="meta-row">
+        <span class="chip">{{ meta.category }}</span>
+        <code class="chip">{{ module }}</code>
+    </div>
+</section>
+
+<div class="scan-layout">
+    <form
+        class="scan-form"
+        hx-post="/scan/{{ module }}/run"
+        hx-target="#scan-result"
+        hx-swap="innerHTML"
+        hx-indicator="#scan-spinner"
+    >
+        <label class="form-row">
+            <span class="form-label">Target</span>
+            <input
+                type="text"
+                name="target"
+                placeholder="{{ meta.target_placeholder }}"
+                required
+                autofocus
+                spellcheck="false"
+                autocomplete="off"
+            >
+        </label>
+
+        {% for field in meta.fields %}
+        <label class="form-row">
+            <span class="form-label">{{ field.label }}</span>
+            {% if field.type == "bool" %}
+                <input type="checkbox" name="{{ field.name }}" value="1"
+                       {% if field.default %}checked{% endif %}>
+            {% elif field.type == "select" %}
+                <select name="{{ field.name }}">
+                    {% for opt in field.options %}
+                    <option value="{{ opt }}" {% if field.default == opt %}selected{% endif %}>{{ opt }}</option>
+                    {% endfor %}
+                </select>
+            {% elif field.type == "int" %}
+                <input type="number" name="{{ field.name }}"
+                       {% if field.default is defined %}value="{{ field.default }}"{% endif %}>
+            {% else %}
+                <input type="text" name="{{ field.name }}"
+                       {% if field.default is defined %}value="{{ field.default }}"{% endif %}>
+            {% endif %}
+        </label>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Run scan</button>
+            <span id="scan-spinner" class="spinner htmx-indicator"></span>
+        </div>
+    </form>
+
+    <div id="scan-result" class="scan-result-pane">
+        <div class="empty-state">
+            <p>Results will appear here.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

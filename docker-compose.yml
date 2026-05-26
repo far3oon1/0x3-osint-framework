@@ -1,0 +1,67 @@
+services:
+  portal:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OSINT_DEBUG=false
+      - OSINT_PORTAL_USERNAME=${OSINT_PORTAL_USERNAME:-admin}
+      - OSINT_PORTAL_PASSWORD=${OSINT_PORTAL_PASSWORD:-change-me}
+      - OSINT_PORTAL_SECRET_KEY=${OSINT_PORTAL_SECRET_KEY:-change-me-to-a-long-random-string}
+      - OSINT_SHODAN_API_KEY=${OSINT_SHODAN_API_KEY:-}
+      - OSINT_VIRUSTOTAL_API_KEY=${OSINT_VIRUSTOTAL_API_KEY:-}
+      - OSINT_HIBP_API_KEY=${OSINT_HIBP_API_KEY:-}
+      - OSINT_HUNTER_API_KEY=${OSINT_HUNTER_API_KEY:-}
+    volumes:
+      - ./config:/app/config
+      - osint-cache:/app/.cache
+    command: ["portal"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  api:
+    build: .
+    ports:
+      - "8443:8443"
+    environment:
+      - OSINT_DEBUG=false
+      - OSINT_API_AUTH_ENABLED=true
+    volumes:
+      - ./config:/app/config
+      - osint-cache:/app/.cache
+    command: ["api"]
+    restart: unless-stopped
+    profiles:
+      - api
+
+  cli:
+    build: .
+    environment:
+      - OSINT_TOR_ENABLED=true
+    volumes:
+      - ./config:/app/config
+      - osint-cache:/app/.cache
+      - ./output:/app/output
+    command: ["cli"]
+    depends_on:
+      - tor
+    profiles:
+      - cli
+
+  tor:
+    image: dperson/torproxy
+    ports:
+      - "9050:9050"
+      - "9051:9051"
+    environment:
+      - TOR_NewCircuitPeriod=300
+    restart: unless-stopped
+    profiles:
+      - tor
+
+volumes:
+  osint-cache:

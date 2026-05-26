@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in · 0x3 OSINT Portal{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="auth-brand">
+        <span class="logo logo-lg">0x3</span>
+        <h1>OSINT Portal</h1>
+        <p class="subtitle">Sign in to investigate.</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="auth-form">
+        <label>
+            <span>Username</span>
+            <input type="text" name="username" autocomplete="username" autofocus required>
+        </label>
+        <label>
+            <span>Password</span>
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="btn-primary">Sign in</button>
+    </form>
+
+    <p class="hint">
+        Default: <code>admin</code> / <code>change-me</code> &middot; override with
+        <code>OSINT_PORTAL_USERNAME</code> / <code>OSINT_PORTAL_PASSWORD</code>.
+    </p>
+</div>
+{% endblock %}
